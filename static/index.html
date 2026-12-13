@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回收设备串码查询与分拣工具</title>
+<link rel="stylesheet" href="./static/assets-data.css">
+<link rel="stylesheet" href="./static/style.css?v=20261124a">
+</head>
+<body>
+<!-- ================= 登录页 ================= -->
+<div id="loginView" class="login-page" hidden>
+  <div class="login-shell">
+    <div class="login-brand">
+      <div class="login-hero-img" role="img" aria-label="仓库扫码示意图"></div>
+      <div class="login-brand-body">
+        <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><path d="M12 4A8 8 0 0 1 19.9 13.4"/><path d="M19 11l.9 2.4 1.7-2"/></g><g transform="rotate(120 12 12)"><path d="M12 4A8 8 0 0 1 19.9 13.4"/><path d="M19 11l.9 2.4 1.7-2"/></g><g transform="rotate(240 12 12)"><path d="M12 4A8 8 0 0 1 19.9 13.4"/><path d="M19 11l.9 2.4 1.7-2"/></g></svg> 回收设备 · 串码查询与分拣</span>
+        <h1 class="lv-title">回收设备串码查询与分拣工具</h1>
+        <p>扫码装箱、导入去重、分拣统计一站式管理，支持连续扫码与多工具整合。</p>
+        <div class="login-points">
+          <div><span class="pt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5 7 5.5h10l2.5 3"/><path d="M3.5 8.5h17V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/><path d="M7.5 11.5v4.5M10.5 11.5v4.5M13.5 11.5v4.5M16.5 11.5v4.5"/></svg></span>连续扫码装箱<br><span>扫码即入箱，箱内序号自动排</span></div>
+          <div><span class="pt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/><path d="M12 4v8M8.5 9.5 12 13l3.5-3.5"/></svg></span>导入自动去重<br><span>重复串码保留最新，覆盖有提醒</span></div>
+          <div><span class="pt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20.5h14"/><path d="M8 20.5v-5M12 20.5V9.5M16 20.5v-3.5" stroke-width="2.4"/></svg></span>扫码工作量统计<br><span>每天、每周、每月一目了然</span></div>
+          <div><span class="pt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span>多工具整合<br><span>核对、拆分、提取、导出都在这</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="login-card">
+      <h2>欢迎回来</h2>
+      <div class="sub">请使用手机号和密码登录</div>
+      <form id="loginForm" autocomplete="off">
+        <label>手机号</label>
+        <input id="loginPhone" name="phone" type="tel" inputmode="numeric" placeholder="请输入 11 位手机号" required maxlength="11">
+        <label>密码</label>
+        <input id="loginPw" name="password" type="password" placeholder="请输入密码" required>
+        <label>图形验证码</label>
+        <div class="captcha-row">
+          <input id="loginCaptcha" name="captcha" placeholder="请输入图中字符" required maxlength="5" style="flex:1">
+          <img id="captchaImg" src="./captcha.png" alt="图形验证码" title="看不清？点击换一张">
+        </div>
+        <label class="remember"><input id="loginRemember" type="checkbox" checked> 记住我，当天内不用重复登录</label>
+        <div id="loginErr" class="flash-err" hidden></div>
+        <button type="submit" id="loginBtn">登 录</button>
+      </form>
+      <p class="login-note">验证码不区分大小写，点击图片可换一张；验证码 5 分钟内有效，每次登录仅可使用一次。<br>首次登录请立即修改初始密码。</p>
+    </div>
+    <div class="login-foot">内部系统 · 请勿将账号转借他人 · 首次登录请立即修改初始密码</div>
+  </div>
+</div>
+
+<!-- ================= 应用主界面 ================= -->
+<div id="appView" class="layout" hidden>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><path d="M12 4A8 8 0 0 1 19.9 13.4"/><path d="M19 11l.9 2.4 1.7-2"/></g><g transform="rotate(120 12 12)"><path d="M12 4A8 8 0 0 1 19.9 13.4"/><path d="M19 11l.9 2.4 1.7-2"/></g><g transform="rotate(240 12 12)"><path d="M12 4A8 8 0 0 1 19.9 13.4"/><path d="M19 11l.9 2.4 1.7-2"/></g></svg></span><span class="brand-name">回收设备分拣</span></div>
+    <nav class="side-nav" id="sideNav">
+      <div class="nav-label">分拣作业</div>
+      <a href="#" data-page="scan" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5 7 5.5h10l2.5 3"/><path d="M3.5 8.5h17V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/><path d="M7.5 11.5v4.5M10.5 11.5v4.5M13.5 11.5v4.5M16.5 11.5v4.5"/></svg> 扫码装箱</a>
+      <a href="#" data-page="import"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/><path d="M12 4v8M8.5 9.5 12 13l3.5-3.5"/></svg> 导入管理</a>
+      <a href="#" data-page="stats"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20.5h14"/><path d="M8 20.5v-5M12 20.5V9.5M16 20.5v-3.5" stroke-width="2.4"/></svg> 扫码统计</a>
+      <a href="#" data-page="records"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4h11v16.5l-2.2-1.6-2 1.6-2-1.6-2 1.6-2.8-1.6z"/><path d="M9.5 8.5h5M9.5 12h5M9.5 15.5h3"/></svg> 扫码记录</a>
+      <div class="nav-label">工具</div>
+      <a href="#" data-page="tools" data-tool="check"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg> 入库扫码核对</a>
+      <a href="#" data-page="tools" data-tool="split"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5 7 5.5h10l2.5 3"/><path d="M3.5 8.5h17V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/><path d="M7.5 11.5v4.5M10.5 11.5v4.5M13.5 11.5v4.5M16.5 11.5v4.5"/></svg> 工作量统计&amp;按箱拆分</a>
+      <a href="#" data-page="tools" data-tool="extract"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8 20.5 20.5"/><path d="M8.5 9v4M11 9v4M13.5 9v4"/></svg> 条码批量提取</a>
+      <a href="#" data-page="tools" data-tool="excel"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5V19.5A1.5 1.5 0 0 0 8.5 21h8a1.5 1.5 0 0 0 1.5-1.5V8.5L13.5 4H8.5A1.5 1.5 0 0 0 7 5.5z"/><path d="M13.5 4v4.5H18"/><path d="M9.5 13h6M9.5 16.5h6"/></svg> 列提取&amp;分片导出</a>
+      <div class="nav-label" id="adminNavLabel" hidden>系统管理</div>
+      <a href="#" data-page="admin" id="adminNavItem" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M4 19.5a5 5 0 0 1 10 0"/><circle cx="16.8" cy="9" r="2.5"/><path d="M15.3 19.5a4.2 4.2 0 0 1 4.7-4.2"/></svg> 用户管理</a>
+    </nav>
+  </aside>
+  <div class="maincol">
+    <header class="topbar">
+      <button type="button" class="nav-toggle" id="navToggle" title="隐藏 / 显示侧边栏" aria-label="隐藏或显示侧边栏"><svg viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <span class="sysname" id="topTitle">扫码装箱</span>
+      <span class="scope-badge" id="roleBadge">用户</span>
+      <span class="topbar-user" id="topUser"></span>
+      <button type="button" class="avatar" id="logoutBtn" title="退出登录">退出</button>
+    </header>
+    <main>
+      <!-- 扫码 -->
+      <section id="page-scan" class="page">
+        <div class="card scan-card">
+          <div class="card-title">连续扫码区</div>
+          <div class="scan-hint">请确保扫码枪设置为“扫描后自动回车”。扫码成功后会自动记录所在分类组和箱号。</div>
+          <div class="scan-row">
+            <input id="scanInput" type="text" placeholder="请扫描或输入串码…" autocomplete="off" spellcheck="false">
+            <button type="button" class="btn" id="scanNowBtn">立即查询并装箱</button>
+            <button type="button" class="btn btn-ghost" id="clearResultBtn">清空当前显示</button>
+          </div>
+          <div id="scanMsg" class="scan-msg"></div>
+        </div>
+        <div id="scanResult" class="card result-card" hidden></div>
+        <div class="card">
+          <div class="card-title">装箱控制</div>
+          <div class="box-tools-title">当前分类箱号设置</div>
+          <div class="row">
+            <div class="field"><label>当前箱号</label><input id="customBoxNoInput" type="text" placeholder="请输入当前箱号，如 1 / A01 / B02" autocomplete="off"></div>
+            <button type="button" class="btn" id="setBoxBtn">设置当前箱号</button>
+            <div class="field"><label>历史箱号</label><select id="boxHistorySelect"><option value="">暂无历史箱号</option></select></div>
+            <button type="button" class="btn btn-ghost" id="applyHistBtn">切换历史箱号</button>
+          </div>
+          <div class="scan-hint">说明：扫码时按设备备注自动确定分类组，每个分类组独立记住当前箱号与最近使用过的箱号。扫码前可先手动设置箱号；扫码时若输入框中有值，也会优先按该箱号装箱。箱子是否已满由人工判断，满箱后点击“设置当前箱号”切换下一箱即可。</div>
+          <div id="packingMsg" class="scan-msg"></div>
+          <div class="packing-grid">
+            <div class="packing-box span2"><div class="packing-title">当前分类组</div><div class="packing-value" id="packCurrentGroup">-</div></div>
+            <div class="packing-box"><div class="packing-title">当前箱号</div><div class="packing-value" id="packCurrentBoxNo">-</div></div>
+            <div class="packing-box"><div class="packing-title">当前箱已扫数量</div><div class="packing-value" id="packCurrentBoxCount">0</div></div>
+            <div class="packing-box span2"><div class="packing-title">当前箱标识</div><div class="packing-value" id="packCurrentBoxLabel">-</div></div>
+          </div>
+          <div class="box-tools-row">
+            <button type="button" class="btn btn-ghost" id="viewAllBoxesBtn">查看全部分类箱号</button>
+            <button type="button" class="btn btn-ghost" id="resetGroupBtn">重置当前分类箱号</button>
+            <button type="button" class="btn btn-ghost" id="resetAllBtn">重置所有分类箱号</button>
+            <button type="button" class="btn" id="openChangeBoxBtn">单独更换设备箱号（纠错）</button>
+          </div>
+          <div id="allBoxState" class="state-list" hidden></div>
+          <div id="boxStateList" class="box-list"></div>
+          <div id="boxContents" class="box-contents" hidden></div>
+        </div>
+        <div class="ov-strip" id="ovStrip">
+          <div class="ov-item"><span class="ov-label">已加载记录数</span><span class="ov-num" id="ovLoaded">0</span></div>
+          <div class="ov-item"><span class="ov-label">最近扫描串码</span><span class="ov-num ov-serial" id="ovLastSerial">-</span></div>
+          <div class="ov-item"><span class="ov-label">最近查询结果</span><span class="ov-num ov-serial" id="ovLastResult">-</span></div>
+          <div class="ov-item"><span class="ov-label">查询记录数</span><span class="ov-num" id="ovQueryCount">0 / 2500</span></div>
+        </div>
+        <div class="card">
+          <div class="card-title">设备库存概览</div>
+          <div id="invList" class="inv-list"><span class="muted">加载中…</span></div>
+        </div>
+      </section>
+      <!-- 导入 -->
+      <section id="page-import" class="page" hidden>
+        <h2 class="lv-title">导入管理</h2>
+        <div class="card">
+          <div class="card-title">导入 Excel 设备表</div>
+          <div class="row">
+            <div class="field"><label>选择文件（.xlsx / .xls）</label><input id="excelFile" type="file" accept=".xlsx,.xls"></div>
+            <div class="field"><label>工作表</label><select id="sheetSelect" disabled><option value="">请先选择文件</option></select></div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button type="button" class="btn btn-ghost" id="templateBtn">下载导入模板（CSV）</button>
+            <span class="muted">模板含正确的列头：串码、设备类型、设备型号、供应商、状态、备注；按模板填写可直接导入。</span>
+          </div>
+          <div id="importMsg" class="scan-msg"></div>
+          <div id="importProgress" class="import-progress" hidden>
+            <div class="import-progress-bar"><div id="importProgressFill" class="import-progress-fill" style="width:0%"></div></div>
+            <div id="importProgressText" class="import-progress-text"></div>
+          </div>
+          <div id="mapPreview" class="map-preview" hidden></div>
+          <div id="previewWrap" hidden>
+            <div class="card-title" style="margin-top:12px">预览（前 10 行）</div>
+            <div class="tbl-wrap"><table class="tbl"><thead id="previewHead"></thead><tbody id="previewBody"></tbody></table></div>
+            <div class="row" style="margin-top:12px">
+              <button type="button" class="btn" id="importBtn">确认导入</button>
+              <span class="muted" id="importCount"></span>
+            </div>
+          </div>
+          <div id="importResult" class="import-result" hidden></div>
+        </div>
+        <div class="card">
+          <div class="card-title">历史导入批次</div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>时间</th><th>文件</th><th>工作表</th><th>导入人</th><th>总行数</th><th>有效</th><th>文件内重复</th><th>覆盖旧记录</th><th>空行</th><th>无效</th></tr></thead>
+          <tbody id="batchBody"><tr><td colspan="10" class="muted">暂无导入记录</td></tr></tbody></table></div>
+        </div>
+        <div class="card danger-card" id="clearDataCard" hidden>
+          <div class="card-title" style="color:var(--danger)">危险操作 · 清空全部导入资料</div>
+          <p class="muted" style="font-size:14px;line-height:1.7;margin:0 0 12px">清空会删除全部导入的设备资料与相关记录（设备、导入批次、扫码记录、装箱记录、扫码统计、箱状态），系统恢复到未导入的空白状态，便于重新导入。用户账号与登录状态不受影响。此操作不可恢复。</p>
+          <div class="row-flex">
+            <button type="button" class="btn btn-danger" id="clearDataBtn">清空全部导入资料</button>
+            <span class="muted" id="clearDataSummary"></span>
+          </div>
+          <div id="clearDataMsg" class="scan-msg"></div>
+        </div>
+      </section>
+      <!-- 统计 -->
+      <section id="page-stats" class="page" hidden>
+        <h2 class="lv-title">扫码统计</h2>
+        <div class="grid stats-grid" id="myStatsGrid"></div>
+        <div class="card">
+          <div class="card-title">数据维度</div>
+          <div class="dim-tabs" id="dimTabs">
+            <button type="button" class="dim-tab" data-scope="week">本周</button>
+            <button type="button" class="dim-tab" data-scope="month">本月</button>
+            <button type="button" class="dim-tab" data-scope="all">累计</button>
+          </div>
+          <div id="dimContent"><div class="dim-placeholder">点击上方维度查看数据</div></div>
+        </div>
+        <div class="card" id="rankCard" hidden>
+          <div class="card-title">今日扫码排行（管理员）</div>
+          <table class="tbl"><thead><tr><th>排名</th><th>姓名</th><th>手机号</th><th>今日扫码</th><th>成功</th></tr></thead>
+          <tbody id="rankBody"></tbody></table>
+        </div>
+        <div class="card" id="allStatsCard" hidden>
+          <div class="card-title">全部人员扫码统计（管理员）</div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>姓名</th><th>手机号</th><th>今日（总数/成功）</th><th>本周（总数/成功）</th><th>本月（总数/成功）</th><th>状态</th></tr></thead>
+          <tbody id="allStatsBody"></tbody></table></div>
+          <div class="card-title" style="margin-top:16px">查看指定人员的记录与明细</div>
+          <div class="row">
+            <div class="field"><label>选择人员</label><select id="statUserSel"><option value="">请选择人员…</option></select></div>
+            <span class="muted" id="statUserViewing"></span>
+          </div>
+          <div id="statUserDetail" hidden>
+            <div class="grid stats-grid" id="statUserGrid" style="margin-top:12px"></div>
+            <div class="row-flex" style="margin-top:12px"><button type="button" class="btn" id="statUserGoRecords">查看该人员扫码记录 →</button></div>
+          </div>
+        </div>
+      </section>
+      <!-- 扫码记录 -->
+      <section id="page-records" class="page" hidden>
+        <h2 class="lv-title">扫码记录</h2>
+        <div class="card">
+          <div class="card-title">筛选</div>
+          <div class="row">
+            <div class="field" id="recUserField" hidden><label>人员</label><select id="recUserSel"><option value="">全部人员</option></select></div>
+            <div class="field"><label>串码关键词</label><input id="recSerial" type="text" placeholder="输入串码片段筛选" autocomplete="off"></div>
+            <div class="field"><label>结果</label><select id="recResult"><option value="">全部结果</option><option value="found">成功</option><option value="not_found">未找到</option></select></div>
+            <div class="field"><label>日期</label><input id="recDate" type="date"></div>
+            <button type="button" class="btn" id="recSearchBtn">筛选</button>
+            <button type="button" class="btn btn-ghost" id="recClearBtn">清除</button>
+            <button type="button" class="btn btn-ghost" id="recExportBtn">导出 CSV</button>
+            <button type="button" class="btn btn-ghost" id="recExportRecXlsxBtn">导出 Excel</button>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#475569;cursor:pointer;align-self:end;white-space:nowrap"><input id="recDedupChk" type="checkbox" checked style="width:auto;accent-color:var(--primary)"> 去重（重复串码保留最后一次）</label>
+            <button type="button" class="btn" id="recExportXlsxBtn">导出查询结果</button>
+            <button type="button" class="btn btn-danger" id="recDeleteBtn" disabled>删除所选</button>
+          </div>
+          <div class="scan-hint" style="margin-top:10px">导出 Excel：把当前筛选出的扫码记录导出为单个工作表。导出查询结果：把装箱的查询结果导出为 Excel，默认按备注分子表；备注为“2年内”时再按供应商拆分；每条记录都会带出分类组、箱号、箱标识、箱内序号、装箱时间。勾选记录后可点“删除所选”删除（仅删除记录本身，不影响已装箱的设备）。勾选“去重”时，重复串码只保留最后一次扫描的记录。</div>
+          <div id="recMsg" class="scan-msg"></div>
+          <div class="row-flex" style="margin-top:12px"><button type="button" class="btn btn-ghost" id="recPrev">上一页</button>
+          <span class="muted" id="recPageInfo"></span>
+          <button type="button" class="btn btn-ghost" id="recNext">下一页</button></div>
+          <div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead id="recHead"></thead>
+          <tbody id="recBody"></tbody></table></div>
+        </div>
+      </section>
+      <!-- 用户管理 -->
+      <section id="page-admin" class="page" hidden>
+        <h2 class="lv-title">用户管理</h2>
+        <div class="card warn-card"><svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 21 19.5H3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r="1" fill="#d97706" stroke="none"/></svg> 初始管理员账号（手机号 13800000000）仍在使用默认密码，请立即在下方“修改我的密码”处改掉。</div>
+        <div class="card">
+          <div class="card-title">新增用户</div>
+          <form id="addUserForm" class="row" autocomplete="off">
+            <div class="field"><label>手机号</label><input id="nuPhone" type="tel" inputmode="numeric" placeholder="11 位手机号" maxlength="11" required></div>
+            <div class="field"><label>姓名</label><input id="nuName" type="text" placeholder="姓名" required></div>
+            <div class="field"><label>初始密码</label><input id="nuPw" type="password" placeholder="须含大小写字母和数字" required><span class="pw-hint">须含大小写字母和数字，至少 6 位。</span></div>
+            <div class="field"><label>角色</label><select id="nuRole"><option value="user">普通用户</option><option value="admin">管理员</option></select></div>
+            <button type="submit" class="btn">添加用户</button>
+          </form>
+          <div id="addUserMsg" class="scan-msg"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">修改我的密码</div>
+          <form id="myPwForm" class="row" autocomplete="off">
+            <div class="field"><label>原密码</label><input id="oldPw" type="password" required></div>
+            <div class="field"><label>新密码</label><input id="newPw" type="password" placeholder="须含大小写字母和数字" required><span class="pw-hint">须含大小写字母和数字，至少 6 位。</span></div>
+            <button type="submit" class="btn">修改密码</button>
+          </form>
+          <div id="myPwMsg" class="scan-msg"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">用户列表</div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>手机号</th><th>姓名</th><th>角色</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
+          <tbody id="userBody"></tbody></table></div>
+        </div>
+      </section>
+    </main>
+    <footer class="page-foot">回收设备串码查询与分拣工具 · 内部系统 · 扫码记录明细保留 30 天，之后仅保留计数</footer>
+  </div>
+</div>
+<!-- 单独更换设备箱号（纠错）弹窗 -->
+<div id="changeBoxModal" class="modal" hidden>
+  <div class="modal-mask" id="changeBoxMask"></div>
+  <div class="modal-panel card">
+    <div class="modal-header"><h2>单独更换设备箱号</h2><button type="button" class="btn btn-ghost" id="closeChangeBoxBtn" style="height:36px;padding:0 14px;font-size:14px">关闭</button></div>
+    <div class="scan-hint">仅允许把已装箱设备改到“同一分类组下已存在的箱号”中，不能创建新箱号。</div>
+    <div class="row" style="margin-top:12px">
+      <div class="field"><label>设备串码</label><input id="changeBoxSerialInput" type="text" placeholder="请输入已装箱设备串码后查询" autocomplete="off"></div>
+      <button type="button" class="btn" id="loadChangeBoxInfoBtn">查询当前箱信息</button>
+    </div>
+    <div id="changeBoxMsg" class="scan-msg"></div>
+    <div class="packing-grid" style="margin-top:12px">
+      <div class="packing-box"><div class="packing-title">当前分类组</div><div class="packing-value" id="changeBoxGroupName">-</div></div>
+      <div class="packing-box"><div class="packing-title">当前箱号</div><div class="packing-value" id="changeBoxCurrentBoxNo">-</div></div>
+      <div class="packing-box"><div class="packing-title">当前箱标识</div><div class="packing-value" id="changeBoxCurrentBoxLabel">-</div></div>
+      <div class="packing-box"><div class="packing-title">目标箱号</div><select id="changeBoxTargetSelect" style="margin-top:6px"><option value="">请先查询当前箱信息</option></select></div>
+    </div>
+    <div class="scan-hint" style="margin-top:10px">说明：目标箱号仅显示该分类组下当前真实存在的箱号，不能手动输入不存在的新箱号。</div>
+    <div class="row-flex" style="margin-top:12px">
+      <button type="button" class="btn" id="submitChangeBoxBtn">确认更换箱号</button>
+      <button type="button" class="btn btn-ghost" id="cancelChangeBoxBtn">取消</button>
+    </div>
+  </div>
+</div>
+<script src="./static/xlsx.full.min.js"></script>
+<script src="./static/app.js?v=20261124d"></script>
+</body>
+</html>
