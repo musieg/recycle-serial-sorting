@@ -1,7 +1,6 @@
 # 回收设备串码查询与分拣工具 / Recycle Device Serial-Code Query & Sorting Tool
 
-<!-- 截图占位：发布前可在此处放登录页 / 扫码装箱页截图，例如 ![登录页](docs/screenshot-login.png) -->
-<!-- Screenshots placeholder: add login / scan-and-pack screenshots here before publishing. -->
+![扫码装箱页 / Scan-and-pack page](docs/screenshot.png)
 
 [中文](#中文) · [English](#english)
 
