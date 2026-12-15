@@ -1,0 +1,8 @@
+Third-party components
+
+static/xlsx.full.min.js is the SheetJS Community Edition, a third-party
+component copyright SheetJS and its contributors, distributed under its own
+license terms. It is not covered by the MIT license in LICENSE.
+
+The login-page artwork embedded as a base64 data URI in
+static/assets-data.css is an AI-generated image.
